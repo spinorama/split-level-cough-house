@@ -21,6 +21,9 @@ window.SplitLevelRide = window.SplitLevelRide || {};
       this.musicNoteIdx = 0;
       this.climaxDetune = 0;
       this.running = false;
+      this.coughBuffers = {};
+      this.samplesLoading = false;
+      this.samplesReady = false;
     }
 
     init() {
@@ -65,13 +68,58 @@ window.SplitLevelRide = window.SplitLevelRide || {};
       this.compressor.connect(this.master);
       this.master.connect(this.ctx.destination);
 
-      // Shared white-noise buffer (2 seconds) for coughs, spritzes, rails, hums
+      // Shared white-noise buffer (2 seconds) for rails, spritzes, breath, hums
       const sr = this.ctx.sampleRate;
       this.noiseBuffer = this.ctx.createBuffer(1, sr * 2, sr);
       const data = this.noiseBuffer.getChannelData(0);
       for (let i = 0; i < data.length; i++) {
         data[i] = Math.random() * 2 - 1;
       }
+
+      // Decode real recorded kid-cough MP3 clips immediately into Web Audio buffers
+      this._decodeCoughBank();
+    }
+
+    _decodeCoughBank() {
+      if (this.samplesLoading || !this.ctx || !NS.COUGH_BANK_MP3_B64) return;
+      this.samplesLoading = true;
+      const bank = NS.COUGH_BANK_MP3_B64;
+      const keys = Object.keys(bank);
+      let decoded = 0;
+
+      keys.forEach((key) => {
+        try {
+          const bin = atob(bank[key]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          // Callback form ensures maximum compatibility with older iOS Safari builds
+          this.ctx.decodeAudioData(
+            bytes.buffer.slice(0),
+            (audioBuf) => {
+              this.coughBuffers[key] = audioBuf;
+              decoded++;
+              if (decoded >= 1) this.samplesReady = true;
+            },
+            () => {}
+          );
+        } catch (_) {}
+      });
+    }
+
+    _playSampleClip(key, startTime, opts = {}) {
+      const buf = this.coughBuffers[key];
+      if (!buf || !this.ctx) return false;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const jitter = 0.96 + Math.random() * 0.09;
+      src.playbackRate.value = (opts.rate || 1.0) * jitter;
+
+      const g = this.ctx.createGain();
+      g.gain.value = opts.vol != null ? opts.vol : 0.9;
+      src.connect(g);
+      this._connectSpatial(g, opts.pan || 0, 1.0, !!opts.echo);
+      src.start(startTime);
+      return true;
     }
 
     setMuted(muted) {
@@ -504,16 +552,76 @@ window.SplitLevelRide = window.SplitLevelRide || {};
     }
 
     // =========================================================================
-    // THE SIGNATURE ENGINE: MULTI-VARIANT OPEN-MOUTH KID COUGH SYNTHESIZER
+    // THE SIGNATURE ENGINE: REAL RECORDED OPEN-MOUTH KID COUGH PLAYBACK
+    // (With stereo panning, room echo, turtleneck muffle & synth fallback)
     // =========================================================================
     playKidCough(variant = 'wet_bark', pan = 0, proximity = 1.0) {
       this.init();
       const ctx = this.ctx;
       if (!ctx || !this.noiseBuffer) return;
 
-      const gainScale = Math.max(0.18, Math.min(1.15, proximity));
+      const gainScale = Math.max(0.22, Math.min(1.25, proximity));
       const now = ctx.currentTime;
 
+      // Use real recorded child-shifted cough MP3 buffers whenever decoded!
+      if (this.samplesReady && Object.keys(this.coughBuffers).length > 0) {
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+        const v = 0.92 * gainScale;
+
+        switch (variant) {
+          case 'toddler_rapid': {
+            const clip = Math.random() < 0.55 ? 'kid_triple' : 'kid_rapid_fit';
+            if (this._playSampleClip(clip, now + 0.02, { rate: 1.06, vol: v, pan })) return;
+            break;
+          }
+          case 'twin_stereo': {
+            const okA = this._playSampleClip('kid_triple', now + 0.02, { rate: 1.03, vol: v * 0.85, pan: -0.45 });
+            const okB = this._playSampleClip('kid_sharp_hack', now + 0.09, { rate: 1.09, vol: v * 0.88, pan: 0.45 });
+            this._playSampleClip('kid_raspy_open', now + 0.52, { rate: 1.05, vol: v * 0.85, pan: 0.42 });
+            if (okA || okB) return;
+            break;
+          }
+          case 'echo_hollow': {
+            const c1 = pick(['kid_chesty_open', 'kid_wet_rattle']);
+            const c2 = pick(['kid_wet_bark', 'kid_raspy_open']);
+            const ok = this._playSampleClip(c1, now + 0.02, { rate: 0.98, vol: v * 1.02, pan, echo: true });
+            this._playSampleClip(c2, now + 0.48, { rate: 1.02, vol: v * 0.92, pan, echo: true });
+            if (ok) return;
+            break;
+          }
+          case 'wheeze_giggle': {
+            this._coughInhale(now, 0.22, 1850, 0.14 * gainScale, pan);
+            const ok = this._playSampleClip('kid_raspy_open', now + 0.21, { rate: 1.05, vol: v, pan });
+            this._playSampleClip('kid_wet_bark', now + 0.62, { rate: 1.01, vol: v * 0.95, pan });
+            if (ok) return;
+            break;
+          }
+          case 'sleepover_choir': {
+            // Sunken Den Climax: 4 overlapping real recorded kids coughing in stereo surround!
+            const ok1 = this._playSampleClip('kid_triple', now + 0.02, { rate: 1.04, vol: v * 0.86, pan: -0.75, echo: true });
+            this._playSampleClip('kid_wet_rattle', now + 0.16, { rate: 0.99, vol: v * 0.95, pan: 0.68, echo: true });
+            this._playSampleClip('kid_rapid_fit', now + 0.34, { rate: 1.08, vol: v * 0.82, pan: -0.22, echo: true });
+            this._playSampleClip('kid_chesty_open', now + 0.54, { rate: 1.01, vol: v * 0.92, pan: 0.28, echo: true });
+            if (ok1) return;
+            break;
+          }
+          case 'tiny_parting': {
+            if (this._playSampleClip('kid_toddler_hck', now + 0.03, { rate: 1.12, vol: v * 0.85, pan })) return;
+            break;
+          }
+          case 'wet_bark':
+          default: {
+            const first = pick(['kid_wet_rattle', 'kid_chesty_open', 'kid_wet_bark']);
+            const second = pick(['kid_sharp_hack', 'kid_raspy_open', 'kid_wet_bark']);
+            const ok = this._playSampleClip(first, now + 0.02, { rate: 1.0, vol: v, pan });
+            this._playSampleClip(second, now + 0.44, { rate: 1.04, vol: v * 0.92, pan });
+            if (ok) return;
+            break;
+          }
+        }
+      }
+
+      // Procedural fallback if buffers are still decoding on frame 1
       switch (variant) {
         case 'toddler_rapid':
           this._coughInhale(now, 0.16, 1750, 0.14 * gainScale, pan);

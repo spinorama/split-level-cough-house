@@ -23,3 +23,13 @@
 
 ## Run Locally
 Just open `index.html` directly in your browser — no build tools or server required.
+
+## Live Demo
+Play directly on desktop or mobile phone: https://spinorama.github.io/split-level-cough-house/
+
+## Audio Credits
+Real coughing audio clips in `assets/audio/` and `src/cough_bank.js` are formant-shifted derivatives of open-license recordings from Wikimedia Commons:
+- `Woman coughing three times.wav` — CC0 (Public Domain)
+- `Short coughs.ogg` by stilgar — Public Domain
+- `The-description-of-cough-sounds-by-healthcare-professionals-1745-9974-2-1-S1..S6.ogg` (Smith et al., *Cough* 2006) — CC BY 2.0
+
