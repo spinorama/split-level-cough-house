@@ -1,0 +1,934 @@
+/* 422 Sycamore Split-Level — 1974 Suburban Wood-Grain & Brass Dark-Ride Styling */
+
+:root {
+  --walnut-dark: #211510;
+  --walnut-mid: #3a2419;
+  --walnut-light: #5c3a25;
+  --brass: #d4aa54;
+  --brass-bright: #f2d282;
+  --cream: #f2e8cc;
+  --avocado: #687f42;
+  --bio-green: #a8eb5e;
+  --pine-teal: #5ce6d0;
+  --ink: #120d10;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  background: #0d0a0c;
+  color: var(--cream);
+  font-family: 'Courier New', Courier, monospace;
+}
+
+#stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: none;
+  background: #0b090c;
+}
+
+#ride-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================================
+   TITLE MARQUEE OVERLAY (1974 Dark-Ride Ticket Booth over live twilight porch)
+   ========================================================================= */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  z-index: 30;
+  background: radial-gradient(circle at center, rgba(16, 11, 14, 0.38) 0%, rgba(10, 7, 10, 0.84) 100%);
+}
+
+.marquee-card {
+  max-width: 650px;
+  width: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(20, 11, 7, 0.22) 0px,
+      rgba(20, 11, 7, 0.22) 2px,
+      transparent 2px,
+      transparent 26px
+    ),
+    linear-gradient(175deg, rgba(48, 29, 19, 0.94), rgba(26, 16, 12, 0.96));
+  border: 3px solid var(--brass);
+  border-radius: 10px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 3px #23150e,
+    inset 0 0 0 5px rgba(212, 170, 84, 0.35);
+  padding: 26px 30px 24px;
+  text-align: center;
+}
+
+.marquee-eyebrow {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 1px solid rgba(212, 170, 84, 0.65);
+  border-radius: 3px;
+  font-size: 11px;
+  letter-spacing: 2.2px;
+  color: var(--brass-bright);
+  background: rgba(18, 12, 8, 0.65);
+  margin-bottom: 10px;
+}
+
+.marquee-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 4.4vw, 44px);
+  line-height: 1.04;
+  letter-spacing: 1px;
+  color: var(--cream);
+  text-shadow: 0 3px 0 #1c0f0a, 0 0 24px rgba(168, 235, 94, 0.25);
+}
+
+.marquee-subtitle {
+  margin: 8px 0 16px;
+  font-size: 13px;
+  color: var(--bio-green);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.marquee-blurb {
+  margin: 0 auto 18px;
+  max-width: 540px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ddd0b0;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.ctrl-box {
+  background: rgba(14, 10, 8, 0.62);
+  border: 1px solid rgba(212, 170, 84, 0.35);
+  border-radius: 6px;
+  padding: 9px 10px;
+}
+
+.ctrl-key {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--brass-bright);
+  margin-bottom: 3px;
+}
+
+.ctrl-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #cfc2a3;
+}
+
+.cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  padding: 13px 22px;
+  font-size: 14px;
+  color: #1c1209;
+  background: linear-gradient(180deg, #f5d887, #c4933b);
+  border: 2px solid #fff0be;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.btn-secondary {
+  padding: 13px 18px;
+  font-size: 13px;
+  color: var(--cream);
+  background: linear-gradient(180deg, #4b6137, #2f4022);
+  border: 2px solid #8fb862;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.btn-ghost {
+  padding: 10px 16px;
+  font-size: 12px;
+  color: var(--cream);
+  background: rgba(24, 17, 13, 0.85);
+  border: 1.5px solid rgba(212, 170, 84, 0.6);
+}
+
+.marquee-footnote {
+  margin-top: 14px;
+  font-size: 11px;
+  color: rgba(218, 204, 172, 0.68);
+}
+
+/* =========================================================================
+   IN-RIDE HUD (Non-intrusive, framed like a 1970s dark-ride attraction)
+   ========================================================================= */
+#ride-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Top-Left Zone Nameplate Banner */
+#zone-banner {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  max-width: 340px;
+  background: rgba(24, 15, 11, 0.84);
+  border-left: 4px solid var(--brass);
+  border-top: 1px solid rgba(212, 170, 84, 0.45);
+  border-right: 1px solid rgba(212, 170, 84, 0.45);
+  border-bottom: 1px solid rgba(212, 170, 84, 0.45);
+  border-radius: 4px;
+  padding: 9px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  opacity: 0.92;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+
+#zone-banner.show {
+  animation: bannerPulse 0.65s ease;
+}
+
+@keyframes bannerPulse {
+  0% { transform: translateX(-18px); opacity: 0.3; }
+  100% { transform: translateX(0); opacity: 0.94; }
+}
+
+#zone-code {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  color: var(--brass-bright);
+}
+
+#zone-name {
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--cream);
+  margin: 2px 0;
+}
+
+#zone-sub {
+  font-size: 11px;
+  color: #c8bea4;
+}
+
+.mode-pill {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.mode-pill.survival {
+  background: rgba(168, 235, 94, 0.16);
+  color: var(--bio-green);
+  border: 1px solid rgba(168, 235, 94, 0.45);
+}
+
+.mode-pill.tour {
+  background: rgba(92, 230, 208, 0.16);
+  color: var(--pine-teal);
+  border: 1px solid rgba(92, 230, 208, 0.45);
+}
+
+/* Top-Right Split-Level Cross-Section Minimap & Quick Buttons */
+.top-right-panel {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.minimap-frame {
+  border: 2px solid var(--brass);
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+  background: #0d141b;
+}
+
+#minimap-canvas {
+  display: block;
+  width: 204px;
+  height: 112px;
+}
+
+.quick-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-btn {
+  pointer-events: auto;
+  padding: 5px 9px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--cream);
+  background: rgba(24, 16, 12, 0.88);
+  border: 1px solid rgba(212, 170, 84, 0.65);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.hud-btn:hover {
+  background: rgba(58, 38, 26, 0.95);
+  color: var(--brass-bright);
+}
+
+/* Center Action Toast */
+#action-toast {
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  padding: 7px 16px;
+  border-radius: 5px;
+  background: rgba(18, 28, 26, 0.92);
+  border: 1.5px solid var(--pine-teal);
+  color: #c8fff4;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+#action-toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Bottom Ride Console (Sits cleanly above/over the bottom edges without blocking the kids) */
+.bottom-console {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.gauge-cluster {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgba(24, 15, 11, 0.88);
+  border: 1.5px solid rgba(212, 170, 84, 0.58);
+  border-radius: 7px;
+  padding: 8px 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 146px;
+}
+
+.gauge-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brass-bright);
+  letter-spacing: 0.6px;
+}
+
+.bar-track {
+  width: 100%;
+  height: 10px;
+  background: #140e0b;
+  border: 1px solid rgba(212, 170, 84, 0.45);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.08s linear;
+}
+
+.spritz-pips {
+  display: flex;
+  gap: 6px;
+  height: 10px;
+  align-items: center;
+}
+
+.spritz-pip {
+  flex: 1;
+  height: 10px;
+  border-radius: 3px;
+  background: #162222;
+  border: 1px solid rgba(92, 230, 208, 0.4);
+}
+
+.spritz-pip.ready {
+  background: linear-gradient(180deg, #b8fff3, #3cbdb0);
+  box-shadow: 0 0 8px rgba(92, 230, 208, 0.65);
+}
+
+.spritz-pip.charging {
+  background: rgba(92, 230, 208, 0.32);
+}
+
+.touch-action-btn {
+  padding: 7px 11px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 5px;
+  cursor: pointer;
+  border: 1.5px solid var(--brass);
+  background: linear-gradient(180deg, #5c3f21, #362210);
+  color: var(--cream);
+}
+
+.touch-action-btn.spritz {
+  border-color: var(--pine-teal);
+  background: linear-gradient(180deg, #276e67, #143f3a);
+  color: #cafff5;
+}
+
+.touch-action-btn:active,
+.touch-action-btn.holding {
+  transform: scale(0.95);
+  box-shadow: 0 0 14px rgba(242, 210, 130, 0.72);
+  border-color: #fff2c2;
+  background: linear-gradient(180deg, #855a2e, #4f3216);
+}
+
+.score-pill {
+  text-align: right;
+  min-width: 90px;
+}
+
+.score-label {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--brass-bright);
+}
+
+.score-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.1;
+}
+
+/* Slim top-center track progress ribbon */
+.ride-progress-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(20, 14, 12, 0.75);
+}
+
+#ride-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brass), var(--bio-green));
+}
+
+/* =========================================================================
+   PAUSE OVERLAY & END-OF-RIDE SOUVENIR POLAROID REPORT CARD
+   ========================================================================= */
+.pause-card {
+  max-width: 380px;
+  width: 100%;
+  background: rgba(28, 18, 13, 0.96);
+  border: 2.5px solid var(--brass);
+  border-radius: 9px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.pause-card h2 {
+  margin: 0 0 12px;
+  font-family: Georgia, serif;
+  color: var(--brass-bright);
+}
+
+.pause-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.finish-layout {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 860px;
+  width: 100%;
+}
+
+/* Authentic Slanted 1974 Polaroid Frame */
+.polaroid-frame {
+  background: #f4efe0;
+  padding: 14px 14px 44px;
+  border-radius: 3px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.85);
+  transform: rotate(-2.5deg);
+  text-align: center;
+  width: 348px;
+  flex-shrink: 0;
+}
+
+#polaroid-canvas {
+  display: block;
+  width: 320px;
+  height: 240px;
+  background: #140f0c;
+  border: 1px solid #d1c7b0;
+  filter: brightness(0.25) sepia(0.75) contrast(0.7);
+  transition: filter 1.25s ease-out;
+}
+
+#polaroid-canvas.developed {
+  filter: brightness(1) sepia(0.08) contrast(1.04);
+}
+
+.polaroid-caption {
+  margin-top: 12px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 14px;
+  color: #2b211a;
+}
+
+.report-card {
+  flex: 1;
+  min-width: 300px;
+  max-width: 440px;
+  background: linear-gradient(175deg, rgba(46, 28, 19, 0.96), rgba(24, 15, 11, 0.98));
+  border: 2.5px solid var(--brass);
+  border-radius: 9px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+  text-align: left;
+}
+
+.rank-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--brass);
+  color: #1c1208;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  border-radius: 4px;
+}
+
+#finish-title {
+  margin: 10px 0 6px;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  color: var(--cream);
+}
+
+#finish-blurb {
+  margin: 0 0 16px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--bio-green);
+}
+
+.stats-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.stat-item {
+  background: rgba(14, 9, 7, 0.6);
+  border: 1px solid rgba(212, 170, 84, 0.3);
+  border-radius: 5px;
+  padding: 8px 10px;
+}
+
+.stat-k {
+  font-size: 10px;
+  color: #bba988;
+  letter-spacing: 0.6px;
+}
+
+.stat-v {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-top: 2px;
+}
+
+/* =========================================================================
+   MOBILE PHONE PORTRAIT & LANDSCAPE RESPONSIVE LAYOUT
+   ========================================================================= */
+@media (max-width: 780px) {
+  .marquee-card {
+    padding: 16px 16px 15px;
+    margin: auto 0;
+  }
+
+  .marquee-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 1.4px;
+    padding: 3px 8px;
+  }
+
+  .marquee-title {
+    font-size: clamp(24px, 7.5vw, 34px);
+  }
+
+  .marquee-subtitle {
+    font-size: 11px;
+    margin: 6px 0 10px;
+  }
+
+  .marquee-blurb {
+    font-size: 11.5px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  .controls-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .ctrl-box {
+    padding: 7px 9px;
+  }
+
+  .cta-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cta-row .btn {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 12.5px;
+  }
+
+  /* Compact top HUD so left Zone Banner never collides with right Minimap */
+  #zone-banner {
+    top: calc(10px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+    max-width: calc(100vw - 166px);
+    padding: 6px 9px;
+  }
+
+  #zone-code {
+    font-size: 8.5px;
+    letter-spacing: 1px;
+  }
+
+  #zone-name {
+    font-size: 13px;
+    line-height: 1.15;
+  }
+
+  #zone-sub {
+    display: none;
+  }
+
+  .mode-pill {
+    margin-top: 4px;
+    font-size: 8.5px;
+    padding: 1px 6px;
+  }
+
+  .top-right-panel {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    gap: 5px;
+  }
+
+  #minimap-canvas {
+    width: 136px;
+    height: 75px;
+  }
+
+  .quick-controls {
+    gap: 4px;
+  }
+
+  .hud-btn {
+    padding: 5px 6px;
+    font-size: 9px;
+  }
+
+  #action-toast {
+    top: calc(96px + env(safe-area-inset-top));
+    font-size: 10.5px;
+    padding: 5px 10px;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Ergonomic side-by-side dual-thumb bottom console (leaves center view wide open!) */
+  .bottom-console {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: calc(8px + env(safe-area-inset-left));
+    right: calc(8px + env(safe-area-inset-right));
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .gauge-cluster {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 7px 8px;
+    max-width: 195px;
+  }
+
+  .gauge {
+    min-width: 0;
+    width: 100%;
+    gap: 2px;
+  }
+
+  .gauge-head {
+    font-size: 8.5px;
+    gap: 6px;
+  }
+
+  .bar-track, .spritz-pips, .spritz-pip {
+    height: 8px;
+  }
+
+  .touch-action-btn {
+    padding: 11px 8px;
+    font-size: 11px;
+    width: 100%;
+    text-align: center;
+    touch-action: none;
+  }
+
+  .score-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    min-width: 0;
+    text-align: left;
+  }
+
+  .score-label {
+    font-size: 8.5px;
+  }
+
+  .score-val {
+    font-size: 13px;
+  }
+
+  /* Polaroid Finale stacks cleanly vertically on portrait phones */
+  .finish-layout {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 14px;
+    margin: auto 0;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .polaroid-frame {
+    width: min(270px, 82vw);
+    padding: 10px 10px 26px;
+    transform: rotate(-1.2deg);
+  }
+
+  #polaroid-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .polaroid-caption {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+
+  .report-card {
+    min-width: 0;
+    width: 100%;
+    padding: 16px;
+  }
+
+  #finish-title {
+    font-size: 18px;
+  }
+}
+
+/* Short Landscape Phone Screens (e.g. 844x390 iPhone Landscape) */
+@media (max-height: 500px) {
+  .marquee-card {
+    padding: 12px 18px;
+    max-width: 580px;
+  }
+
+  .marquee-blurb {
+    display: none;
+  }
+
+  .controls-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .cta-row {
+    flex-direction: row;
+  }
+
+  .cta-row .btn {
+    width: auto;
+    padding: 9px 14px;
+    font-size: 11.5px;
+  }
+
+  #zone-banner {
+    top: 8px;
+    left: calc(10px + env(safe-area-inset-left));
+    padding: 5px 9px;
+  }
+
+  #zone-sub {
+    display: none;
+  }
+
+  #minimap-canvas {
+    width: 128px;
+    height: 70px;
+  }
+
+  .bottom-console {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    flex-direction: row;
+  }
+
+  .gauge-cluster {
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    max-width: none;
+    padding: 5px 8px;
+    gap: 7px;
+  }
+
+  .gauge {
+    min-width: 96px;
+    width: auto;
+  }
+
+  .touch-action-btn {
+    width: auto;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .polaroid-frame {
+    width: 240px;
+    padding: 8px 8px 22px;
+  }
+
+  #polaroid-canvas {
+    width: 100%;
+    height: auto;
+  }
+}

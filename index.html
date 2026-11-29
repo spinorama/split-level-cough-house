@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#160f0c" />
+  <title>422 Sycamore Split-Level — On-Rails Haunted Cough House</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage">
+    <canvas id="ride-canvas"></canvas>
+
+    <!-- =============================================================== -->
+    <!-- TITLE SCREEN MARQUEE (OVER LIVE ANIMATED 1974 TWILIGHT PORCH)   -->
+    <!-- =============================================================== -->
+    <div id="title-overlay" class="overlay">
+      <div class="marquee-card">
+        <div class="marquee-eyebrow">EST. 1974 • ON-RAILS BIOHAZARD DARK RIDE</div>
+        <h1 class="marquee-title">422 SYCAMORE<br />SPLIT-LEVEL</h1>
+        <div class="marquee-subtitle">The Haunted House Full of Kids Coughing With Their Mouth Open</div>
+        <p class="marquee-blurb">
+          Climb aboard Car #4 as bolted iron dark-ride rails carry you up burnt-orange shag half-flights,
+          past an open avocado fridge, through a steaming Pepto-pink bathroom, and plunging down into a
+          wood-paneled sunken den where nineteen uncovered open-mouth coughers await.
+        </p>
+
+        <div class="controls-grid">
+          <div class="ctrl-box">
+            <div class="ctrl-key">MOUSE / TOUCH DRAG</div>
+            <div class="ctrl-desc">Aim brass flashlight &amp; look around from Car #4.</div>
+          </div>
+          <div class="ctrl-box">
+            <div class="ctrl-key">SPACE / HOLD BREATH PAD</div>
+            <div class="ctrl-desc">Pull up knit turtleneck &amp; hold breath to block germ mist!</div>
+          </div>
+          <div class="ctrl-box">
+            <div class="ctrl-key">CLICK / TAP KID / E</div>
+            <div class="ctrl-desc">Spritz Pine-Shield '74 at coughing kids &amp; incoming clouds.</div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button id="btn-start-survival" class="btn btn-primary">BOARD CAR #4 — SURVIVAL RIDE</button>
+          <button id="btn-start-tour" class="btn btn-secondary">PURE DARK RIDE (TOUR MODE)</button>
+        </div>
+        <div class="marquee-footnote">
+          Audio synthesized live via Web Audio API — headphones recommended for stereo open-mouth realism.
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- IN-RIDE HUD                                                     -->
+    <!-- =============================================================== -->
+    <div id="ride-hud" class="hidden">
+      <div class="ride-progress-wrap">
+        <div id="ride-progress-fill"></div>
+      </div>
+
+      <!-- Top-Left Split-Level Room Marquee -->
+      <div id="zone-banner">
+        <div id="zone-code">ENTRY • LEVEL 0</div>
+        <div id="zone-name">422 Sycamore Front Porch</div>
+        <div id="zone-sub">Wipe your feet — we're all just getting over a little something.</div>
+        <div id="mode-badge" class="mode-pill survival">SURVIVAL RIDE</div>
+      </div>
+
+      <!-- Center Feedback Toast -->
+      <div id="action-toast">PRE-EMPTIVE SANITATION!</div>
+
+      <!-- Top-Right Live Split-Level Architectural Cross-Section Minimap -->
+      <div class="top-right-panel">
+        <div class="minimap-frame">
+          <canvas id="minimap-canvas" width="204" height="112"></canvas>
+        </div>
+        <div class="quick-controls">
+          <button id="btn-speed" class="hud-btn">RAIL: 1.0x</button>
+          <button id="btn-mute" class="hud-btn">SFX: ON</button>
+          <button id="btn-pause" class="hud-btn">PAUSE</button>
+        </div>
+      </div>
+
+      <!-- Bottom Dark-Ride Instrument Console -->
+      <div class="bottom-console">
+        <div class="gauge-cluster">
+          <div class="gauge">
+            <div class="gauge-head">
+              <span>GERM EXPOSURE</span>
+              <span id="exposure-val">0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="exposure-fill" class="bar-fill"></div>
+            </div>
+          </div>
+
+          <div class="gauge">
+            <div class="gauge-head">
+              <span>LUNGS / BREATH</span>
+              <span>SPACE</span>
+            </div>
+            <div class="bar-track">
+              <div id="breath-fill" class="bar-fill"></div>
+            </div>
+          </div>
+
+          <button id="btn-breath-touch" class="touch-action-btn">HOLD BREATH</button>
+        </div>
+
+        <div class="gauge-cluster">
+          <div class="gauge">
+            <div class="gauge-head">
+              <span>PINE-SHIELD '74</span>
+              <span>CLICK / E</span>
+            </div>
+            <div id="spritz-pips" class="spritz-pips"></div>
+          </div>
+
+          <button id="btn-spritz-touch" class="touch-action-btn spritz">SPRITZ!</button>
+
+          <div class="score-pill">
+            <div class="score-label">HYGIENE PTS</div>
+            <div id="score-val" class="score-val">0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- PAUSE OVERLAY                                                   -->
+    <!-- =============================================================== -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="pause-card">
+        <h2>RIDE PAUSED</h2>
+        <p style="font-size: 12px; color: #cfc2a3; margin: 0;">
+          Car #4 has temporarily halted on the split-level track. Please remain seated.
+        </p>
+        <div class="pause-btns">
+          <button id="btn-resume" class="btn btn-primary">RESUME RIDE</button>
+          <button id="btn-restart-pause" class="btn btn-secondary">RESTART FROM FRONT PORCH</button>
+          <button id="btn-title-pause" class="btn btn-ghost">RETURN TO TICKET BOOTH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- END-OF-RIDE SOUVENIR POLAROID PHOTO BOOTH                       -->
+    <!-- =============================================================== -->
+    <div id="finish-overlay" class="overlay hidden">
+      <div class="finish-layout">
+        <div class="polaroid-frame">
+          <canvas id="polaroid-canvas" width="320" height="240"></canvas>
+          <div class="polaroid-caption">422 Sycamore Split-Level • Car #4 Souvenir</div>
+        </div>
+
+        <div class="report-card">
+          <div id="finish-rank" class="rank-badge">A-RANK</div>
+          <h2 id="finish-title">CAUTIOUS CARPOOL SURVIVOR</h2>
+          <p id="finish-blurb">"Just a faint scratchy tickle in your throat. Probably allergies."</p>
+
+          <div class="stats-list">
+            <div class="stat-item">
+              <div class="stat-k">BIOHAZARD EXPOSURE</div>
+              <div id="stat-exposure" class="stat-v">0%</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">HYGIENE SCORE</div>
+              <div id="stat-score" class="stat-v">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">KIDS SPRITZED</div>
+              <div id="stat-spritzed" class="stat-v">0 / 19</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-k">MIST BLOCKED</div>
+              <div id="stat-blocked" class="stat-v">0</div>
+            </div>
+            <div class="stat-item" style="grid-column: 1 / -1;">
+              <div class="stat-k">OPEN-MOUTH COUGHS WITNESSED</div>
+              <div id="stat-coughs" class="stat-v">0</div>
+            </div>
+          </div>
+
+          <div class="cta-row" style="justify-content: flex-start;">
+            <button id="btn-ride-again" class="btn btn-primary">BOARD CAR #4 AGAIN</button>
+            <button id="btn-ride-other-mode" class="btn btn-ghost">REPLAY IN PURE TOUR MODE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic script loading works seamlessly both via file:// double-click AND http:// server -->
+  <script src="src/audio.js"></script>
+  <script src="src/track.js"></script>
+  <script src="src/art.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
